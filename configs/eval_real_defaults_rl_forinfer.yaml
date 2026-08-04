@@ -1,0 +1,61 @@
+hydra:
+  run:
+    dir: outputs/${eval_name}_${eval_dataset}/${now:%Y-%m-%d_%H%M%S}
+
+eval_dataset_path: ${code_root:}/datasets
+running_locally: False
+
+use_event: True
+# use_event: False
+use_rgb: False
+# use_rgb: False
+use_kalman: False
+# use_kalman: False
+
+eval_name: raw_prive_with_visibility_only
+
+event_weights_path: ${code_root:}/weights/BlinkTrack-Event.ckpt
+policy_path: ${code_root:}/weights/blinktrack_rl_model.zip
+# DT model: set defaults.model: dt_rl_forinfer below and use
+# policy_path: ${code_root:}/weights/dt_rl_model.zip
+# event_weights_path: ${code_root:}/weights/weights_mf.ckpt
+# policy_model: raw_input_stacked_length_priv_small_patch  (the DT policy was trained with 31x31 obs)
+track_name: shitomasi_custom_v5
+representation: time_surfaces_v2_5
+image_folder: images_corrected
+
+# reward_f: coeff_tuning_01
+reward_f: tracking_loss_for_stop_02
+policy_model: raw_input_stacked_length_priv
+
+event_folder: events_syn
+patch_size: 31
+visualize: False
+one_track: False
+rgb_fps: None
+dt_track_vis: 10
+transform_p: ""
+
+#eval_dataset: both
+eval_dataset: real
+
+# only set in vis dataset
+ref_frame_idx: none
+frame_length: 25
+
+rgb_model: blinktrack
+
+# Composing nested config with default
+defaults:
+  - data: mf
+  - model: blinktrack_rl_infer #[blinktrack_rl_infer, dt_rl_forinfer]
+  - training: supervised_train # [supervised_train, pose_finetuning_train_ec, pose_finetuning_train_eds]
+
+# Pytorch lightning trainer's argument
+trainer:
+  gpus: [0]
+
+
+# dummy cfg
+debug: False
+n_vis: 2

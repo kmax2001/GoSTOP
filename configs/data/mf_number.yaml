@@ -1,0 +1,24 @@
+name: mf
+
+_target_: loader.loader_multiflow_number.MFDataModule
+data_dir: ${code_root:}/datasets/MultiTrack
+extra_dir: ${code_root:}/datasets/MultiTrack
+dt: 0.0200
+num_workers: 0
+
+# For tracks
+batch_size: 8
+n_train: 30000
+n_val: 1000
+n_sample: 2000
+
+augment: True
+global_mode: False
+mixed_dt: False
+inorder: True
+
+force_shuffle: False
+version: plus
+# displacement_augment: 0.0   # anti gt displacement
+# time_augment: 0.7   # augment increase as time go
+# lost_augment: [6, 14, 12, 20]   # [early lost, latest lost, min lost, max lost]

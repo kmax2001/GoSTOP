@@ -1,0 +1,6 @@
+name: blinktrack
+_target_: model.blinktrack_event_rl.BlinkTrack_Event
+patch_size: 31
+feature_dim: 384
+defaults:
+  - /optim/adam.yaml@optimizer

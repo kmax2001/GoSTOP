@@ -1,0 +1,23 @@
+# Python deps for the model export/regeneration tools (regen_te.py, export_te_plain.py).
+# NOT needed to run the tracker — only to (re)generate the .ts model files from the
+# BlinkTrack checkpoint. Versions below are the tested combination.
+#
+# Install into the BlinkTrack env (the one on GOSTOP_ROOT). Also requires the
+# gostop repo on PYTHONPATH and CUDA available.
+#
+#   pip install -r requirements-export.txt
+
+# core (te_plain.ts needs only these + BlinkTrack)
+torch==2.5.1              # +cu121 build
+hydra-core
+omegaconf
+h5py
+hdf5plugin
+
+# extra, only for the TensorRT engine te.ts (regen_te.py)
+torch-tensorrt==2.5.0
+tensorrt==10.3.0
+numpy
+
+# BlinkTrack model loading / RL policy
+stable-baselines3

@@ -1,0 +1,41 @@
+# ---- Data / outputs ----
+datasets/
+debugging/
+output/
+outputs/
+weights/
+vis/
+
+# ---- Python bytecode cache ----
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ---- Packaging / build artifacts ----
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+
+# ---- Compiled extensions ----
+*.so
+
+# ---- Tooling caches ----
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---- Experiment logs ----
+wandb/
+
+# ---- Internal working notes ----
+todo/
+CLAUDE.md
+
+# ---- Driver model bundle (distributed separately, see third_party BUILD.md) ----
+third_party/libcaer_event_track/libcaer_driver_eventtrack/models/
+
+# ---- Editor / OS ----
+.vscode/
+.DS_Store

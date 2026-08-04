@@ -1,0 +1,63 @@
+hydra:
+  run:
+    dir: outputs/train_${experiment}/${now:%Y-%m-%d_%H%M%S}
+  job:
+    chdir: True
+# Composing nested config with default
+experiment: recon_dt
+track_name: shitomasi_custom_v5
+representation: time_surfaces_v2_5
+patch_size: 31
+# checkpoint_path: ${code_root:}/weights/BlinkTrack-Event.ckpt
+checkpoint_path: ${code_root:}/weights/weights_mf.ckpt
+policy_path: none
+
+debug: False
+n_vis: 2
+logging: False
+logging_memo: none
+wandb_logging: True
+d_max: None 
+radius: None
+eval_freq: 10000
+kalman: False  # if kalman is True, must use model with uncertainty
+# seed: 1234
+total_timesteps: 5e6
+val_interval: 10000
+reward_f: tracking_loss_for_stop_02
+policy_model: raw_input_stacked_length_priv_small_patch #[raw_input_stacked_length_priv, raw_input_stacked_length_priv_small_patch]
+learning_rate: 1e-4
+no_occ: False
+
+#callback 
+save_every: 100000
+vis_every: 50000
+log_every: 20
+
+# Do not forget to set the learning rate for supervised or for pose finetuning in configs/optim/adam.yaml
+defaults:
+  - data: mf_rl # [mf_rl, pose_eds, pose_ec]
+  - model: dt_rl # [blinktrack_rl, dt_rl]
+  - training: supervised_train # [supervised_train, pose_finetuning_train_ec, pose_finetuning_train_eds]
+
+# Pytorch lightning trainer's argument
+trainer:
+  benchmark: True
+  log_every_n_steps: 10
+  max_epochs: 40000
+  #num_processes: 1
+  num_sanity_val_steps: 1
+
+agent:
+  n_epochs: 10
+  gae_lambda: 0.95
+  gamma: 0.9
+  n_steps: 95
+  ent_coef: 0.0025
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  batch_size: 32
+  use_sde: False
+  reward:
+    traj_length: 5
+    nr_points_for_align: 3
