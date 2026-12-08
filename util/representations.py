@@ -716,6 +716,7 @@ if __name__ == '__main__':
                 process_seq_dir(seq, ts, dt, event_prefix, for_test=0)
     
     # Evaluation datasets: (dataset dir, sensor resolution (H, W, C), dt list in ms)
+    # Events are read from / written to <seq>/events_syn (matches event_folder in the eval configs)
     test_sets = [
         (f"{_ROOT}/datasets/ec_subseq/", (180, 240, 10), [5, 10]),   # EC
         (f"{_ROOT}/datasets/DEFT/", (260, 346, 10), [5, 10]),        # DEFT (DAVIS346)
@@ -726,7 +727,7 @@ if __name__ == '__main__':
         seq_dirs = [os.path.join(split_dir, d) for d in os.listdir(split_dir) if os.path.isdir(os.path.join(split_dir, d))]
         for dt in dts:
             for seq in seq_dirs:
-                process_seq_dir(seq, test_ts, dt, event_prefix, for_test=dt)
+                process_seq_dir(seq, test_ts, dt, "events_syn", for_test=dt)
 
     # print(f"Speed invariant time surface backend: {'numba' if NUMBA_AVAILABLE else 'python'}", flush=True)
     # warmup_speed_invariant_time_surface(ts)
