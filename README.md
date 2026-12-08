@@ -94,7 +94,7 @@ python util/representations.py
 ```
 
 This iterates over `datasets/MultiTrack/train` and generates the `time_surfaces_v2_5`
-representation (480×640×10, dt=20 ms) for every sequence.
+representation (480×640×10, dt=5, 20 ms) for every sequence. You can generate the event representation for test dataset after you download the test dataset.
 
 ## Evaluation
 
