@@ -463,20 +463,20 @@ def process_seq_dir(seq_dir, ts, dt=20, event_prefix= "events", for_test =0):
                 end_ind = f['ms_to_idx'][time_start + dt]
             except:
                 end_ind = None
-            ts_tensor = events_to_event_stack(ts,
+            ts_tensor = events_to_time_surface(ts,
                                                f['p'][start_ind:end_ind],
                                                f['t'][start_ind:end_ind],
                                                f['x'][start_ind:end_ind],
                                                f['y'][start_ind:end_ind])
             #out_dir = os.path.join(seq_dir, "events", "0.0100", "event_graph")
             dt_str = f"{dt/1000:.4f}"
-            # out_dir = os.path.join(seq_dir, event_prefix, dt_str, "time_surfaces_v2_5")
-            out_dir = os.path.join(seq_dir, event_prefix, dt_str, "event_stack")
+            out_dir = os.path.join(seq_dir, event_prefix, dt_str, "time_surfaces_v2_5")
+            # out_dir = os.path.join(seq_dir, event_prefix, dt_str, "event_stack")
             os.makedirs(out_dir, exist_ok=True)
             out_path = os.path.join(out_dir, f"{int(time_from_0*1000):07d}.h5")
             with h5py.File(out_path, "w") as fout:
-            #    fout.create_dataset("time_surface", data=ts_tensor.cpu().numpy(), compression="gzip")
-               fout.create_dataset("event_stack", data=ts_tensor.cpu().numpy(), compression="gzip")
+               fout.create_dataset("time_surface", data=ts_tensor.cpu().numpy(), compression="gzip")
+            #    fout.create_dataset("event_stack", data=ts_tensor.cpu().numpy(), compression="gzip")
             #torch.save(ts_tensor.to("cpu"), out_path)
             time_start += dt
             time_from_0 += dt
@@ -702,18 +702,32 @@ if __name__ == '__main__':
     _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     train_dir = f"{_ROOT}/datasets/MultiTrack/train"
     # test_dir = f"{_ROOT}/datasets/MultiTrack/test"
-    # test_dir = f"{_ROOT}/datasets/ec_subseq/"
-    # test_dir = f"{_ROOT}/datasets/eds_subseq/"
-    # test_dir = f"{_ROOT}/datasets/DEFT/"
-    
+
     # seq_dirs = [os.path.join(train_dir, d) for d in os.listdir(train_dir) if os.path.isdir(os.path.join(train_dir, d))]
     # seq_dirs = [os.path.join(train_dir, d) for d in os.listdir(train_dir) if os.path.isdir(os.path.join(train_dir, d))]
-    seq_dirs = [os.path.join(train_dir, d) for d in os.listdir(train_dir) if os.path.isdir(os.path.join(train_dir, d))]
     ts = TimeSurface((480, 640, 10))
-    dt = 20
     event_prefix = "events"
-    for seq in seq_dirs:
-       process_seq_dir(seq, ts, dt, event_prefix, for_test=dt)
+    # dt=5 ms: required for GoStop RL training (configs/data/mf_rl.yaml, dt: 0.0050)
+    # dt=20 ms: only needed to (re)train the inner tracker (BlinkTrack setting)
+    for split_dir in [train_dir]:
+        seq_dirs = [os.path.join(split_dir, d) for d in os.listdir(split_dir) if os.path.isdir(os.path.join(split_dir, d))]
+        for dt in [5, 20]:
+            for seq in seq_dirs:
+                process_seq_dir(seq, ts, dt, event_prefix, for_test=0)
+    
+    # Evaluation datasets: (dataset dir, sensor resolution (H, W, C), dt list in ms)
+    test_sets = [
+        (f"{_ROOT}/datasets/ec_subseq/", (180, 240, 10), [5, 10]),   # EC
+        (f"{_ROOT}/datasets/DEFT/", (260, 346, 10), [5, 10]),        # DEFT (DAVIS346)
+        (f"{_ROOT}/datasets/eds_subseq/", (480, 640, 10), [5, 2]),   # EDS
+    ]
+    for split_dir, input_size, dts in test_sets:
+        test_ts = TimeSurface(input_size)
+        seq_dirs = [os.path.join(split_dir, d) for d in os.listdir(split_dir) if os.path.isdir(os.path.join(split_dir, d))]
+        for dt in dts:
+            for seq in seq_dirs:
+                process_seq_dir(seq, test_ts, dt, event_prefix, for_test=dt)
+
     # print(f"Speed invariant time surface backend: {'numba' if NUMBA_AVAILABLE else 'python'}", flush=True)
     # warmup_speed_invariant_time_surface(ts)
     # with ThreadPoolExecutor(max_workers=8) as executor:
